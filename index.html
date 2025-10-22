@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CALCULADORA IMC / PESO IDEAL 
+DE MARLUCIA RIBEIRO</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --text:#f8fafc; --muted:#a3adc2;
+    --c-azul-esc:#0b3b6f; --c-azul-med:#1661b3; --c-azul-clr:#5aa7ff;
+    --c-verde:#22c55e; --c-amarelo:#fbbf24; --c-laranja:#f97316;
+    --c-vermelho:#ef4444; --c-marrom:#b45309; --accent:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(135deg,#0f172a,#111827);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+  header{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px 6px}
+  #logo{height:110px;width:auto;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(56,189,248,.25));opacity:0;transform:translateY(-6px) scale(.98);animation:pop .6s .1s forwards ease;}
+  @keyframes pop{to{opacity:1;transform:translateY(0) scale(1)}}
+  h1{margin:4px 0 2px;text-align:center;letter-spacing:.5px;font-weight:900;font-size:1.35rem;}
+  h1 span{background:linear-gradient(180deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .aluno{font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px;width:100%;max-width:980px;margin:0 auto}
+  @media(max-width:880px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:18px}
+  label{display:block;margin:8px 0 6px;color:#e5e7eb;font-size:.92rem}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0b1220;color:var(--text);font-size:1rem;outline:none}
+  input:focus,select:focus{border-color:#93c5fd;box-shadow:0 0 0 4px rgba(147,197,253,.15)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .btn{appearance:none;border:none;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}
+  .btn-primary{background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.18);color:#cfe3ff}
+  .hint{color:var(--muted);font-size:.85rem}
+  /* Popup */
+  .popup-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50}
+  .popup{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:16px;width:min(92vw,520px);padding:22px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+  .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:800;color:#0b0b0b;margin:6px 0 10px}
+  .popup .fechar{margin-top:12px}
+  .pop-sub{color:var(--muted);margin:4px 0 10px}
+  /* Confete */
+  .confetti{position:fixed;left:50%;top:50%;font-size:22px;pointer-events:none;animation:fall 1.6s ease-out forwards}
+  @keyframes fall{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(540deg);opacity:0}}
+  footer{margin:16px 0 22px;text-align:center;color:var(--muted);font-size:.9rem}
+  footer b{color:#e5e7eb}
+</style>
+</head>
+<body>
+  <header>
+    <img id="logo" src="logo-nutricao.png" alt="Logo Nutrição">
+    <h1><span>CALCULADORA IMC / PESO IDEAL DE MARLUCIA RIBEIRO</span></h1>
+    <div id="alunoBox" class="aluno">NOME:</div>
+  </header>
+
+  <main>
+    <!-- Formulário -->
+    <section class="card">
+      <label for="nome">Nome completo</label>
+      <input id="nome" placeholder="Digite o nome completo">
+
+      <div class="row">
+        <div>
+          <label for="sexo">Sexo</label>
+          <select id="sexo">
+            <option value="M">Masculino</option>
+            <option value="F">Feminino</option>
+          </select>
+        </div>
+        <div>
+          <label for="idade">Idade</label>
+          <input id="idade" type="number" min="1" placeholder="Ex.: 35">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="altura">Altura (cm)</label>
+          <input id="altura" inputmode="decimal" placeholder="Ex.: 170">
+        </div>
+        <div>
+          <label for="peso">Peso (kg)</label>
+          <input id="peso" inputmode="decimal" placeholder="Ex.: 70,5">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnCalc">Calcular</button>
+        <button class="btn btn-ghost" id="btnLimpar">Limpar</button>
+      </div>
+    </section>
+
+    <!-- Como funciona -->
+    <section class="card">
+      <h3 style="margin:6px 0 10px">Como funciona</h3>
+      <p class="hint">O IMC (Índice de Massa Corporal) é calculado por <b>peso (kg) ÷ altura (m)²</b>. Ele é um indicador geral do estado nutricional em adultos.</p>
+      <ul class="hint" style="line-height:1.6">
+        <li style="color:var(--c-azul-clr)">Baixo peso: &lt; 18,5</li>
+        <li style="color:var(--c-verde)">Peso ideal: 18,5–24,9</li>
+        <li style="color:var(--c-amarelo)">Sobrepeso: 25–29,9</li>
+        <li style="color:var(--c-laranja)">Obesidade grau I: 30–34,9</li>
+        <li style="color:var(--c-vermelho)">Obesidade grau II: 35–39,9</li>
+        <li style="color:var(--c-marrom)">Obesidade mórbida: ≥ 40</li>
+      </ul>
+      <p class="hint" style="margin-top:10px"><b>Peso ideal:</b> é a <b>faixa de peso saudável</b> para sua altura, quando o IMC fica entre <b>18,5 e 24,9</b>. Para estimar a faixa, usamos a fórmula inversa: <b>Peso (kg) = IMC × (altura em m)²</b>.</p>
+      <p class="hint"><b>Observação:</b> sempre é bom consultar um nutricionista para uma avaliação completa.</p>
+    </section>
+  </main>
+
+  <!-- POPUP -->
+  <div class="popup-bg" id="popupBg" role="dialog" aria-modal="true" aria-labelledby="ttl">
+    <div class="popup" id="popup">
+      <h2 id="ttl">Resultado do IMC</h2>
+      <div id="classeBadge" class="badge">—</div>
+      <div class="pop-sub" id="cabecalho">—</div>
+      <p id="linhaIMC">IMC: —</p>
+      <p id="linhaPesoIdeal">Peso ideal: —</p>
+      <p id="msg">—</p>
+      <button class="btn btn-primary fechar" id="btnFechar">Fechar</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>Desenvolvido por <b>Ícaro Garcia</b> — by <b>Um Leão por Dia</b> 🦁</span>
+  </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  // Elementos
+  const nome = document.getElementById('nome');
+  const sexo = document.getElementById('sexo');
+  const idade = document.getElementById('idade');
+  const altura = document.getElementById('altura');
+  const peso = document.getElementById('peso');
+  const alunoBox = document.getElementById('alunoBox');
+  const btnCalc = document.getElementById('btnCalc');
+  const btnLimpar = document.getElementById('btnLimpar');
+  const popupBg = document.getElementById('popupBg');
+  const popup = document.getElementById('popup');
+  const btnFechar = document.getElementById('btnFechar');
+
+  const classeBadge = document.getElementById('classeBadge');
+  const cabecalho = document.getElementById('cabecalho');
+  const linhaIMC = document.getElementById('linhaIMC');
+  const linhaPesoIdeal = document.getElementById('linhaPesoIdeal');
+  const msg = document.getElementById('msg');
+
+  // Atualiza "NOME:" abaixo do título
+  function atualizarAluno(){
+    const n = (nome.value || '').trim();
+    alunoBox.textContent = 'NOME: ' + (n ? n.toUpperCase() : '');
+  }
+  nome.addEventListener('input', atualizarAluno);
+
+  // Pré-preencher via ?cliente=
+  function robustDecode(v){
+    try{
+      let prev=null, cur=v;
+      for(let i=0;i<3;i++){ prev=cur; cur=decodeURIComponent(cur); if(cur===prev) break; }
+      return cur.replace(/\+/g,' ');
+    }catch(e){ return v; }
+  }
+  const params = new URLSearchParams(location.search);
+  const pCliente = params.get('cliente') || params.get('nome') || '';
+  if(pCliente){
+    nome.value = robustDecode(pCliente).trim();
+    atualizarAluno();
+  }
+
+  // Classificação
+  function classifica(imc){
+    if(imc < 18.5) return {nome:'Baixo peso',         cor:getCss('--c-azul-clr')};
+    if(imc < 25)   return {nome:'Peso ideal',         cor:getCss('--c-verde')};
+    if(imc < 30)   return {nome:'Sobrepeso',          cor:getCss('--c-amarelo')};
+    if(imc < 35)   return {nome:'Obesidade grau I',   cor:getCss('--c-laranja')};
+    if(imc < 40)   return {nome:'Obesidade grau II',  cor:getCss('--c-vermelho')};
+    return              {nome:'Obesidade mórbida',    cor:getCss('--c-marrom')};
+  }
+  function getCss(varName){
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  }
+  function n(x){ return parseFloat(String(x).replace(',', '.')); }
+  function kg(x){ return (isFinite(x)? x.toFixed(1).toString().replace('.',',') : '—') + ' kg'; }
+  function imcStr(x){ return isFinite(x)? x.toFixed(1).toString().replace('.',',') : '—'; }
+
+  // Cálculo
+  function calcular(){
+    const nNome = (nome.value || '').trim();
+    const s = sexo.value;
+    const i = (idade.value || '').trim();
+    const h = n(altura.value) / 100;
+    const p = n(peso.value);
+
+    if(!nNome || !h || !p || !i){
+      alert('Preencha nome, sexo, idade, altura e peso corretamente.');
+      return;
+    }
+
+    const imc = p / (h*h);
+    const faixa = classifica(imc);
+    const pMin = 18.5 * h * h, pMax = 24.9 * h * h;
+    const tratamento = s === 'M' ? 'Senhor' : 'Senhora';
+    const nomeMaius = nNome.toUpperCase();
+
+    classeBadge.textContent = faixa.nome;
+    classeBadge.style.background = faixa.cor;
+    cabecalho.innerHTML = `<b>${tratamento} ${nomeMaius}</b>, ${i} anos.`;
+    linhaIMC.innerHTML = `IMC: <b>${imcStr(imc)}</b>`;
+    linhaPesoIdeal.innerHTML = `Peso ideal (faixa): <b>${kg(pMin)}</b> — <b>${kg(pMax)}</b>`;
+    msg.textContent = mensagemPara(faixa.nome);
+
+    popup.style.boxShadow = `0 16px 40px ${faixa.cor}55`;
+
+    if(faixa.nome === 'Peso ideal'){ confete(); }
+    popupBg.style.display = 'flex';
+  }
+
+  function mensagemPara(cls){
+    switch(cls){
+      case 'Baixo peso': return 'Atenção à nutrição e ao ganho de massa magra.';
+      case 'Peso ideal': return 'Parabéns! Constância e equilíbrio estão funcionando 🎉';
+      case 'Sobrepeso': return 'Pequenos ajustes já mudam o jogo. Continue firme.';
+      case 'Obesidade grau I': return 'Com plano simples e disciplina, você vira essa chave.';
+      case 'Obesidade grau II': return 'Foco no básico bem feito. Conte com acompanhamento.';
+      default: return 'Com ajuda e disciplina, dá para mudar essa história.';
+    }
+  }
+
+  // Confete
+  function confete(){
+    for(let i=0;i<26;i++){
+      const s = document.createElement('div');
+      s.className = 'confetti';
+      s.style.setProperty('--dx', (Math.random()*220-110)+'px');
+      s.style.setProperty('--dy', (Math.random()*280+120)+'px');
+      s.textContent = ['🎉','✨','🎊','⭐'][Math.floor(Math.random()*4)];
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(), 1700);
+    }
+  }
+
+  // Eventos
+  btnCalc.addEventListener('click', calcular);
+  btnLimpar.addEventListener('click', ()=>{
+    ['nome','idade','altura','peso'].forEach(id => document.getElementById(id).value='');
+    sexo.value = 'M'; atualizarAluno(); nome.focus();
+  });
+  btnFechar.addEventListener('click', ()=> popupBg.style.display='none');
+});
+</script>
+</body>
+</html>
